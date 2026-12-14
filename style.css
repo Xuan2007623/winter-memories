@@ -31,7 +31,7 @@ footer{position:fixed;left:50%;transform:translateX(-50%);bottom:max(2.9vh,env(s
 #add,.primary{background:linear-gradient(115deg,#fff0c3,#efbd75);color:#372813;font-weight:600;box-shadow:0 0 22px #f0bd6529}
 #add{padding:0 24px;margin:0 7px}
 #add svg{color:inherit}
-#add:hover,.primary:hover{filter:brightness(1.09)}
+#add:hover,.primary:hover{color:#372813;filter:brightness(1.07)}
 .hint{margin-top:1.85vh;gap:16px;color:#c3d0dc;font-size:13px;letter-spacing:1.5px;text-shadow:0 1px 5px #021326}
 .hint b{background:#b5c8de;width:3px;height:3px;border-radius:50%}
 .hint svg{width:16px;height:18px;margin-right:7px}
@@ -65,6 +65,45 @@ body.tracking #pic{max-height:calc(88dvh - 110px)}
 #fingertip.locked{border:2px solid #ffdc75;background:#ffbd343d;box-shadow:0 0 0 1px #6e3d06a6,0 0 14px #ffb629}
 #fingertip.locked::after{inset:6px;background:#ffe69c}
 #guide strong{color:var(--gold)}
+#music.playing{background:#ffda851f;border-color:#f9d186;box-shadow:0 0 14px #f8b23c40}
+dialog:has(#player:not([hidden])){width:416px;padding:24px;scrollbar-width:thin}
+#player h2{font-size:22px;margin-bottom:18px}
+.nowPlaying,.timeline,.transport,.mix,.mix label,.trackRow{display:flex;align-items:center}
+.nowPlaying{gap:17px}
+.record{display:grid;place-items:center;width:66px;aspect-ratio:1;border-radius:50%;flex:none;border:1px solid #e2ba7b7a;box-shadow:0 3px 10px #0005;background:radial-gradient(circle,#ffdf9c 33%,transparent 35%),repeating-radial-gradient(circle,#12213470 0 2px,#cee6ff28 3px 4px),conic-gradient(#080f1f,#586476,#081221 38%,#07111d,#4b5562,#081221 90%)}
+.record svg{color:#453119;width:16px}
+.trackInfo{min-width:0}
+#songTitle,.trackRow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#songTitle{font-size:19px;letter-spacing:.04em}
+#songState{display:block;font-size:14px;margin-top:6px;color:#c6d4e4}
+#songState.failed{color:#ffc69a}
+.timeline{gap:10px;margin:12px 0 8px;color:#cad7e5;font-size:13px;font-variant-numeric:tabular-nums}
+#player input[type=range]{flex:1;min-width:0;height:26px;margin:0}
+.transport{justify-content:center;gap:22px}
+.transport button{height:44px;width:44px;border-radius:50%;color:var(--gold)}
+.transport svg{fill:currentColor;width:20px}
+#play{width:50px;height:50px;background:linear-gradient(135deg,#fff1c4,#efbc75);color:#352616}
+#play svg{stroke-width:2.5}
+.mix{font-size:14px;gap:11px;margin:10px 0 12px;color:var(--gold)}
+.mix label,#repeat{gap:5px}
+.mix svg{width:17px}
+#repeat{border-radius:12px;padding:8px}
+#songs{max-height:clamp(96px,23dvh,195px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b3955f61 transparent;border-block:1px solid #fbd79a2b;padding:5px 0}
+.trackRow{border-radius:12px;color:#dbe4ee}
+.trackRow.current{background:#dcb4641c;color:var(--gold)}
+.trackRow button{flex:1;min-width:0;border-radius:12px;padding:12px;justify-content:flex-start;text-align:left;font-size:15px}
+.trackRow .removeSong{flex:none;padding:12px;border-radius:50%}
+.trackRow svg{width:17px;height:17px}
+#chooseMusic{margin-top:16px}
+.musicPrivacy{font-size:13px;color:#bdcad9;text-align:center;line-height:1.5;margin:9px 0 0}
+@media(max-width:440px),(max-height:670px){
+ dialog:has(#player:not([hidden])){padding:19px 16px}
+ #player h2{font-size:20px;margin:2px 0 14px}
+ .record{width:54px}
+ .mix{gap:7px;margin:6px 0}
+ #songs{max-height:135px}
+ #chooseMusic{margin-top:12px}
+}
 @media(max-width:760px){
  header{inset:max(16px,env(safe-area-inset-top)) 16px auto}
  .brand{font-size:16px;gap:6px;letter-spacing:2px}.brand svg{width:29px;height:34px}
