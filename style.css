@@ -117,7 +117,7 @@ dialog:has(#player:not([hidden])){width:416px;padding:24px;scrollbar-width:thin}
  #camera{width:106px;font-size:12px;bottom:auto;top:22%;border-radius:13px;padding:4px}
  #camera video{max-height:64px;object-fit:cover;border-radius:10px}
 }
-@media(max-height:570px){
+@media(max-height:570px) and (orientation:landscape){
  body.tracking #gestureHint{display:none}
  #camera{width:116px;top:auto;bottom:17%;font-size:12px}
  main{top:2%}h1{font-size:9vh}main p,.hint{display:none}
@@ -125,4 +125,39 @@ dialog:has(#player:not([hidden])){width:416px;padding:24px;scrollbar-width:thin}
  footer{bottom:5px;width:max-content}
  .dock{padding:4px}.dock button{height:34px;min-width:65px;font-size:13px;flex-direction:row;gap:4px;flex:auto}
  #add{flex:auto;padding:0 12px}.dock svg{width:17px}
+}
+.styles{display:flex;gap:9px;margin-bottom:20px}
+.styles button{flex:1;flex-direction:column;padding:11px 3px;border:1px solid #f7d49936;border-radius:14px;font-size:14px;gap:7px}
+.styles button[aria-pressed=true]{border-color:#f4ce83}
+.styles i{width:60px;height:21px;border-radius:12px;background:linear-gradient(110deg,#136650 36%,#cf2346 37% 65%,#ffc85b 66%)}
+[data-theme=frost] i{background:linear-gradient(110deg,#416faa 36%,#82ddff 37% 65%,#e9faff 66%)}
+[data-theme=rose] i{background:linear-gradient(110deg,#ae4762 36%,#f595a5 37% 65%,#ffdcc5 66%)}
+#previewCard{display:block;max-width:100%;max-height:44dvh;margin:0 auto 18px;border-radius:8px}
+#cardMaker label{font-size:14px}
+#toast{pointer-events:none}
+@media(min-width:761px) and (max-width:1150px){
+ nav{gap:6px}nav button{width:36px;height:36px}nav svg{width:18px}
+ h1{font-size:min(8.6vh,7vw)}
+}
+@media(max-width:900px) and (min-height:570px){
+ main{top:max(77px,9vh)}h1{font-size:min(12vw,8.2vh)}
+}
+@media(max-width:367px){
+ header{left:9px;right:9px}
+ nav{gap:4px}nav button{width:33px;height:33px}
+ .brand{font-size:14px;letter-spacing:1px}
+ .hint{letter-spacing:0;gap:7px}
+}
+@media(min-width:1220px){
+ #panel:has(#options:not([hidden])){margin-right:3vw;width:min(375px,29vw)}
+ #panel:has(#options:not([hidden]))::backdrop{backdrop-filter:none;background:#03081824}
+}
+@media(max-width:760px) and (orientation:portrait){
+ main{top:max(74px,9vh)}
+}
+@media(max-height:570px) and (orientation:landscape){
+ header{left:9px;right:9px}
+ nav{gap:4px}nav button{width:32px;height:32px}
+ .brand{font-size:14px;letter-spacing:1px}
+ h1{font-size:min(9vh,6.6vw)}
 }

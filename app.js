@@ -1,4 +1,7 @@
 const icons={
+ album:'M5 3h15a1 1 0 0 1 1 1v14H5zM2 7v14h15M5 15l5-5 4 4 2-2 5 5M17 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+ postcard:'M3 5h18v14H3zM3 6l9 7 9-7M3 19l6-7M21 19l-6-7',
+ save:'M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5',
  play:'M6 4v16l13-8z',skipBack:'M5 5v14M19 5 9 12l10 7z',skipNext:'M19 5v14M5 5l10 7-10 7z',
  speaker:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12',
  repeat:'m16 2 4 4-4 4M20 6H8a5 5 0 0 0-5 5m5 11-4-4 4-4M4 18h12a5 5 0 0 0 5-5',
@@ -29,25 +32,30 @@ function tell(msg){
  timer=setTimeout(()=>$('#toast').hidden=true,3500)
 }
 function openPanel(id){
+ hoverFrame=null;spin=0
  for(const sec of panel.querySelectorAll('section'))sec.hidden=sec.id!==id
  panel.showModal()
+ panel.scrollTop=0
 }
 $('.close').onclick=$('#done').onclick=$('#ok').onclick=()=>panel.close()
-panel.onclick=e=>{if(e.target===panel)panel.close()}
+let onBackdrop=false
+panel.onpointerdown=e=>{onBackdrop=e.target===panel}
+panel.onclick=e=>{if(e.target===panel&&onBackdrop)panel.close();onBackdrop=false}
 $('#help').onclick=()=>openPanel('guide')
 $('#settings').onclick=()=>openPanel('options')
 $('#greeting').value=$('#wish').textContent
 $('#greeting').oninput=e=>{$('#wish').textContent=e.target.value.trim()||'愿所有美好，如期而至';resize()}
-function reset(){angle=tilt=0;zoom=1;stopUntil=performance.now()+2500}
+function reset(){angle=tilt=spin=0;zoom=1;stopUntil=performance.now()+2500}
 $('#reset').onclick=()=>{reset();panel.close()}
 $('#auto').onchange=()=>stopUntil=0
 $('#speed').oninput=()=>{$('#auto').checked=true;stopUntil=0}
 function change(next){
- mode=next
+ mode=next;spin=0;hoverFrame=null
+ $('#sceneHint').textContent=next==='tree'?'轻点树顶星许愿':'点照片看大图'
  icon($('#scatter'),next==='tree'?'scatter':'tree')
  $('#scatter span').textContent=next==='tree'?'散开':'聚合'
  $('#heart').setAttribute('aria-pressed',next==='heart')
- if(next!=='tree'){reset();$('#auto').checked=false}
+ reset()
 }
 $('#scatter').onclick=()=>change(mode==='tree'?'scatter':'tree')
 $('#heart').onclick=()=>change(mode==='heart'?'tree':'heart')
@@ -65,40 +73,77 @@ function examples(){
 }
 sheet.onload=()=>{if(!personal)examples()}
 sheet.src='winter.jpg'
-$('#restore').onclick=()=>{examples();reset();panel.close();tell('已恢复冬日示例照片')}
+$('#restore').onclick=()=>{
+ if(personal && !confirm('恢复示例将移除本页的个人照片，原文件不受影响。继续吗？'))return
+ examples();reset();cardsSwitch.checked=true;panel.close();tell('已恢复冬日示例照片')
+}
 $('#add').onclick=()=>$('#photos').click()
+// Keep only display-sized previews in memory. Decode one original at a time
+// on import and request a larger version only while the viewer is open.
+async function decodePhoto(file){
+ if(window.createImageBitmap){
+   try{return await createImageBitmap(file)}catch{}
+ }
+ const img=new Image(),url=URL.createObjectURL(file)
+ try{
+   img.src=url
+   await img.decode()
+   return img
+ }finally{URL.revokeObjectURL(url)}
+}
 $('#photos').onchange=async e=>{
  const files=Array.from(e.target.files)
  if(!files.length)return
  e.target.value=''
  const added=[],capacity=32-(personal?photoImages.length:0)
- if(!capacity)return tell('已达到 32 张上限，可在设置中恢复示例后重新添加')
+ if(!capacity)return tell('已达到 32 张上限，可打开相册管理照片')
  $('#add').disabled=true
  for(const file of files){
   if(added.length>=capacity)break
+  let img
   try{
-   const img=await createImageBitmap(file)
-   const ratio=Math.min(1,1440/Math.max(img.width,img.height))
+   img=await decodePhoto(file)
+   const ratio=Math.min(1,640/Math.max(img.width,img.height))
    const source=document.createElement('canvas')
    source.width=Math.max(1,Math.round(img.width*ratio));source.height=Math.max(1,Math.round(img.height*ratio))
-   source.getContext('2d').drawImage(img,0,0,source.width,source.height);img.close()
-   added.push({source,sx:0,sy:0,sw:source.width,sh:source.height})
-  }catch{}
+   source.getContext('2d').drawImage(img,0,0,source.width,source.height)
+   added.push({source,sx:0,sy:0,sw:source.width,sh:source.height,file:ratio<1?file:null})
+  }catch{}finally{img?.close?.()}
  }
  $('#add').disabled=false
  if(!added.length)return tell('无法读取照片，请尝试 JPG 或 PNG 图片')
  photoImages=added.concat(personal?photoImages:[]);personal=true
- arrange();reset();change('tree')
+ arrange();cardsSwitch.checked=true;change('tree')
  tell('已添加 '+added.length+' 张照片'+(added.length<files.length?'，其余超出上限或无法读取':'，仅本次打开有效'))
 }
-let viewing=0
+let viewing=0,photoTicket=0
+async function enlarge(file,ticket,pic){
+ let img
+ try{
+   img=await decodePhoto(file)
+   if(ticket!==photoTicket||!panel.open||$('#viewer').hidden)return
+   const ratio=Math.min(1,2048/Math.max(img.width,img.height))
+   pic.width=Math.max(1,Math.round(img.width*ratio))
+   pic.height=Math.max(1,Math.round(img.height*ratio))
+   pic.getContext('2d').drawImage(img,0,0,pic.width,pic.height)
+ }catch{}finally{img?.close?.()}
+}
+let detailTimer
+panel.addEventListener('close',()=>{
+ clearTimeout(detailTimer)
+ photoTicket++
+ $('#pic').width=1
+})
 function showPhoto(i){
+ if(!photoImages.length)return
  viewing=(i+photoImages.length)%photoImages.length
- const {source,sx,sy,sw,sh}=photoImages[viewing],pic=$('#pic')
+ const {source,sx,sy,sw,sh,file}=photoImages[viewing],pic=$('#pic'),ticket=++photoTicket
  pic.width=sw;pic.height=sh
  pic.getContext('2d').drawImage(source,sx,sy,sw,sh,0,0,sw,sh)
  $('#page').textContent=(viewing+1)+' / '+photoImages.length
  if(!panel.open)openPanel('viewer')
+ clearTimeout(detailTimer)
+ if(file)detailTimer=setTimeout(()=>enlarge(file,ticket,pic),160)
 }
 $('#prev').onclick=()=>showPhoto(viewing-1)
 $('#next').onclick=()=>showPhoto(viewing+1)
@@ -106,10 +151,11 @@ let swipe
 $('#pic').onpointerdown=e=>{swipe=e.clientX;e.target.setPointerCapture(e.pointerId)}
 $('#pic').onpointerup=e=>{if(abs(e.clientX-swipe)>35)showPhoto(viewing+Math.sign(swipe-e.clientX))}
 const pointers=new Map()
-let down,dist,moved
+let down,dist,moved,lastDrag=0
 const pinch=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1}
 const clampZoom=n=>zoom=Math.min(2.45,Math.max(.54,n))
 world.onpointerdown=e=>{
+ spin=0;lastDrag=performance.now()
  world.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY}
  pointers.set(e.pointerId,down);moved=pointers.size>1
  if(moved)dist=pinch()
@@ -117,18 +163,35 @@ world.onpointerdown=e=>{
 }
 world.onpointermove=e=>{
  const prev=pointers.get(e.pointerId),x=e.clientX,y=e.clientY
- if(!prev){world.style.cursor=hit(x,y)>=0?'pointer':'grab';return}
+ if(!prev){
+   hoverFrame=photoAt(x,y)?.frame??null
+   world.style.cursor=hoverFrame||isStar(x,y)?'pointer':'grab'
+   return
+ }
+ hoverFrame=null
  pointers.set(e.pointerId,{x,y})
  if(pointers.size>1){const next=pinch();clampZoom(zoom*next/dist);dist=next;return}
  if(Math.hypot(x-down.x,y-down.y)>5)moved=true
- if(moved){angle+=(x-prev.x)*.009;tilt=Math.max(-.56,Math.min(.56,tilt-(y-prev.y)*.004))}
+ if(moved){
+   const dx=(x-prev.x)*.009,t=performance.now()
+   angle+=dx;tilt=Math.max(-.56,Math.min(.56,tilt-(y-prev.y)*.004))
+   if(!reduced.matches)spin=Math.max(-2.4,Math.min(2.4,dx*500/Math.max(10,t-lastDrag)))
+   lastDrag=t
+ }
 }
+world.onpointerleave=()=>hoverFrame=null
 world.onpointerup=world.onpointercancel=e=>{
  pointers.delete(e.pointerId)
  if(!pointers.size)stopUntil=performance.now()+2700
- if(!moved&&e.type==='pointerup'){
-  const i=hit(e.clientX,e.clientY);if(i>=0)showPhoto(i)
- }
+ if(performance.now()-lastDrag>90 || e.type==='pointercancel')spin=0
+ if(e.type==='pointercancel')moved=true
+}
+// Handle the completed tap so the browser's compatibility click cannot hit
+// a newly opened viewer control underneath the user's finger.
+world.onclick=e=>{
+ if(moved || pointers.size)return
+ if(isStar(e.clientX,e.clientY))return makeWish()
+ const i=hit(e.clientX,e.clientY);if(i>=0)showPhoto(i)
 }
 world.onwheel=e=>{e.preventDefault();clampZoom(zoom*Math.exp(-e.deltaY*.001))}
 document.addEventListener('keydown',e=>{
@@ -141,5 +204,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='+'||e.key==='=')clampZoom(zoom+.12)
  if(e.key==='-')clampZoom(zoom-.12)
  if(e.key==='Home')reset()
+ if(e.key.toLowerCase()==='w'&&!e.ctrlKey&&!e.metaKey)makeWish()
 })
+for(const button of document.querySelectorAll('[data-theme]'))button.onclick=()=>setPalette(button.dataset.theme)
 start()

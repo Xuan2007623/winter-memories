@@ -1,0 +1,61 @@
+#panel:has(#album:not([hidden])){
+  width:min(520px,93vw);
+  padding:24px;
+  scrollbar-width:thin;
+  overscroll-behavior:contain;
+}
+#album [hidden],#albumBack[hidden]{display:none!important}
+#album .album-heading,#album .album-tools,#album .album-secondary,
+#albumConfirm>div{display:flex;align-items:center;gap:12px}
+#album .album-heading{padding-right:32px;flex-wrap:wrap}
+#album h2{font-size:22px;margin:0;line-height:1.4}
+#albumCount{font-size:13px;font-variant-numeric:tabular-nums;color:var(--gold);opacity:.88}
+#album .album-tools,#album .album-secondary{justify-content:space-between}
+#album .album-tools{min-height:44px;margin:4px 0 8px}
+#albumHint{font-size:14px;color:#d1ddea;line-height:1.5}
+#album button{font-size:14px;border-radius:12px}
+#album button:disabled{color:#98a7b6;opacity:.55;cursor:default;background:transparent;box-shadow:none}
+#album button:focus-visible,#albumBack:focus-visible{outline:2px solid #fff5c8;outline-offset:2px}
+#albumEdit{border:1px solid var(--line);color:var(--gold);flex:none;min-height:36px;padding:0 15px}
+#albumGrid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  max-height:clamp(115px,calc(90dvh - 236px),488px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#be9d67aa transparent;
+  margin:-4px;
+  padding:4px;
+}
+#album:has(#albumControls:not([hidden]),#albumConfirm:not([hidden])) #albumGrid{max-height:clamp(115px,calc(90dvh - 290px),488px)}
+#album .album-tile{position:relative;display:block;overflow:hidden;background:#081623;aspect-ratio:1;width:100%;border:1px solid #f6d29742}
+#album .album-tile canvas{display:block;width:100%;height:100%;transition:transform .28s}
+#album .album-tile span{position:absolute;left:7px;bottom:7px;line-height:1.45;padding:2px 7px;color:#fff7e3;background:#030a15aa;border-radius:8px;font-size:12px;font-variant-numeric:tabular-nums}
+#album .album-tile[aria-pressed=true]::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--gold);border-radius:11px}
+#album .album-tile[aria-pressed=true] span{background:var(--gold);color:#351e08;font-weight:600}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #album .album-tile:hover canvas{transform:scale(1.055)}
+}
+#album .album-order{display:grid;grid-template-columns:1.36fr 1fr 1fr 1fr;gap:6px;margin:16px 0 8px}
+#album .album-order button,#albumConfirm button{min-height:42px;border:1px solid var(--line);color:var(--gold)}
+#album .album-secondary button{padding:10px;color:var(--gold)}
+#album #albumRemove,#album #albumReplace{color:#ffb8ad;border-color:#f58c7a69}
+#albumConfirm p{margin:15px 0 10px;line-height:1.65;font-size:14px;color:#f2ddc5}
+#albumConfirm button{flex:1}
+#album #albumAdd{margin:18px 0 0;font-size:16px}
+#album .album-note{margin:10px 0 0;text-align:center;font-size:13px;color:#b9cada;line-height:1.45}
+#albumBack{color:#6a4523;margin:8px auto 0;font-size:14px;min-height:36px;border-radius:18px;padding:0 18px;background:#58360612}
+#panel:has(#albumBack:not([hidden])) #pic{max-height:calc(86dvh - 160px)}
+@media(max-width:460px),(max-height:650px){
+  #panel:has(#album:not([hidden])){padding:18px 15px}
+  #album h2{font-size:20px}
+  #albumGrid{gap:7px}
+  #album .album-order{gap:4px}
+  #album .album-tools{gap:6px}
+  #albumEdit{padding:0 10px}
+}
+@media(max-height:500px){
+  #albumGrid{grid-template-columns:repeat(5,minmax(0,1fr));max-height:31dvh}
+}
