@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>冬日留影 · Merry Christmas</title>
+<link rel="preload" as="font" href="script.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🎄%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<canvas id="world" aria-label="互动圣诞树，可拖动旋转、缩放和点击照片" tabindex="0"></canvas>
+<header>
+  <div class="brand"><svg viewBox="0 0 38 44"><path d="m19 1 1.6 4.2L25 7l-4.4 1.5L19 13l-1.5-4.5L13 7l4.5-1.8z" fill="currentColor" stroke="none"/><path d="m15 12-7 9 6-1L5 29l8-1L3 37q15-4 32 0L25 27l8 2-9-9 6 1-7-9M19 36v6M9 33l13-8m-8 0 7-5"/><path d="M4 12v5m-2.5-2.5h5M34 5v6m-3-3h6"/></svg>冬日留影</div>
+  <nav><button id="music" aria-label="播放音乐" title="播放音乐" aria-pressed="false" data-icon="note"></button><button id="full" aria-label="全屏" title="全屏" data-icon="full"></button><button id="help" aria-label="操作指南" title="操作指南" data-icon="help"></button></nav>
+</header>
+<main>
+  <h1 lang="en">Merry Christmas</h1>
+  <p><i></i><span id="wish">愿所有美好，如期而至</span><i></i></p>
+</main>
+<footer>
+  <div class="dock">
+    <button id="scatter" data-icon="scatter"><span>散开</span></button>
+    <button id="heart" data-icon="heart" aria-pressed="false"><span>爱心</span></button>
+    <button id="add" data-icon="photo"><span>添加照片</span></button>
+    <button id="hand" data-icon="hand" aria-pressed="false"><span>手势</span></button>
+    <button id="settings" data-icon="settings"><span>设置</span></button>
+  </div>
+  <div class="hint"><span data-icon="mouse" id="rotateHint">拖动旋转</span><b></b><span id="zoomHint">滚轮缩放</span><b></b><span>点击照片查看</span></div>
+</footer>
+<div role="status" id="toast" hidden></div>
+<div id="camera" hidden><video muted playsinline autoplay></video><span>握拳聚合 · 张手散开</span><button title="关闭手势" aria-label="关闭手势" data-icon="close"></button></div>
+<input type="file" id="photos" multiple accept="image/*" hidden>
+<dialog id="panel"><button class="close" aria-label="关闭" data-icon="close"></button>
+<section id="options" hidden>
+<h2>装扮圣诞树</h2>
+<label for="greeting">圣诞祝福</label>
+<input type="text" id="greeting" maxlength="22" placeholder="写下你的祝福">
+<div class="line"><label for="auto">自动旋转</label><input type="checkbox" id="auto"></div>
+<div class="line"><label for="snow">飘雪效果</label><input type="checkbox" id="snow" checked></div>
+<div class="line"><label for="speed">旋转速度</label><input type="range" min="1" max="10" id="speed" value="3"></div>
+<div class="actions"><button id="reset">重置视角</button><button id="restore">恢复示例照片</button></div>
+<button class="primary" id="done">完成</button>
+</section>
+<section id="guide" hidden>
+<h2>操作指南</h2>
+<p>拖动屏幕旋转圣诞树，用滚轮或双指缩放。点击照片看大图，左右滑动或按方向键翻页。</p>
+<p>选择「散开」让照片飘进星空，选择「爱心」变换形状。点击「聚合」回到圣诞树。</p>
+<p>添加照片会替换示例，之后可继续添加，最多 32 张。照片仅保留在本次页面中，刷新后恢复示例。</p>
+<p>开启手势后，张开手掌散开、握拳聚合、左右移手旋转。摄像头画面只在本机处理。</p>
+<button class="primary" id="ok">知道了</button>
+</section>
+<section id="viewer" hidden><canvas id="pic"></canvas><div class="pages"><button id="prev" aria-label="上一张" data-icon="left"></button><span id="page"></span><button id="next" aria-label="下一张" data-icon="right"></button></div></section>
+</dialog>
+<script src="three.js"></script>
+<script src="scene.js"></script>
+<script src="render.js"></script><script src="app.js"></script>
+<script src="media.js"></script></body></html>
+
+
