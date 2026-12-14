@@ -50,6 +50,7 @@ $('#reset').onclick=()=>{reset();panel.close()}
 $('#auto').onchange=()=>stopUntil=0
 $('#speed').oninput=()=>{$('#auto').checked=true;stopUntil=0}
 function change(next){
+ window.clearAim?.()
  mode=next;spin=0;hoverFrame=null
  $('#sceneHint').textContent=next==='tree'?'轻点树顶星许愿':'点照片看大图'
  icon($('#scatter'),next==='tree'?'scatter':'tree')

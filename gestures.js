@@ -7,20 +7,26 @@ function readHand(data,width,height){
  const palm=Math.max(distance(5,17),distance(0,9)*.85)
  if(!Number.isFinite(palm) || palm<Math.min(width,height)*.025)return null
  const result=data.gestures?.[0]?.[0]
- const name=result?.score>.56?result.categoryName:''
+ let name=result?.score>.56?result.categoryName:''
  const stretched=tip=>distance(0,tip)>distance(0,tip-2)*1.14
  const otherFingers=[12,16,20].filter(stretched).length
- const pointing=name==='Pointing_Up'||(stretched(8)&&otherFingers<=1)
+ // Catch an angled V even if the classifier briefly reports "None".
+ // Use actual finger separation so two parallel fingers don't count.
+ const vee=stretched(8)&&stretched(12)&&otherFingers===1&&
+   distance(8,12)>Math.max(palm*.38,distance(5,9)*1.35) && distance(4,8)>palm*.5
+ if(vee && (!name || name==='None' || name==='Pointing_Up'))name='Victory'
+ const pointing=name!=='Victory' && (name==='Pointing_Up'||(stretched(8)&&otherFingers<=1))
  const clamp=n=>Math.max(0,Math.min(1,n))
  return {
    name,pointing,spread:distance(4,8)/palm,wrist:points[0].x,
-   single:pointing && otherFingers===0,
+   single:pointing && (otherFingers===0 || name==='Pointing_Up'),
    x:w*clamp((.86-points[8].x)/.72),y:h*clamp((points[8].y-.06)/.74)
  }
 }
 
 const tip=$('#fingertip'),handStatus=$('#handStatus')
-const aim={x:0,y:0,last:-Infinity,armed:false,closing:0,since:0}
+const dwell=$('#dwell'),ring=$('#dwellRing')
+const aim={x:0,y:0,last:-Infinity,armed:false,closing:0,since:0,spread:0,anchorX:0,anchorY:0,elapsed:0}
 let lastPose='',held=0,blockPalm=false,lastSample=-Infinity,lastSeen=-Infinity,poseSince=0,issued=false
 const pageMotion={samples:[],until:0}
 const returnText=$('#returnHint').lastChild
@@ -28,9 +34,19 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function feedback(text){
  if(handStatus.textContent!==text)handStatus.textContent=text
 }
+function restartDwell(){
+ aim.anchorX=aim.x;aim.anchorY=aim.y;aim.elapsed=0
+ tip.classList.remove('counting')
+ ring.style.strokeDashoffset='100'
+}
+dwell.onchange=()=>{
+ restartDwell()
+ $('#pickHint').textContent=dwell.value==='0'?'捏合取照':'停留或捏合取照'
+}
 function clearAim(){
  focusedFrame=null
  aim.last=-Infinity;aim.armed=false;aim.closing=0;aim.since=0
+ restartDwell()
  tip.hidden=true;tip.classList.remove('locked')
 }
 function resetGestures(){
@@ -51,31 +67,66 @@ function takePhoto(target,t){
   {transform:'none',opacity:1}
  ],{duration:350,easing:'cubic-bezier(.17,.82,.2,1)'})
 }
-function pointAtPhoto(handPose,t){
- // Extra damping only for small tremors, so deliberate motion stays responsive.
- const gap=Math.hypot(handPose.x-aim.x,handPose.y-aim.y)
- const smooth=tip.hidden ? 1 : gap<18 ? .32 : gap<65 ? .62 : .84
- aim.x+=(handPose.x-aim.x)*smooth
- aim.y+=(handPose.y-aim.y)*smooth
- tip.style.transform='translate('+aim.x+'px,'+aim.y+'px) translate(-50%,-50%)'
- tip.hidden=false
- const margin=Math.min(30,w*.052)
- let target=photoAt(aim.x,aim.y,margin)
- if(aim.armed && focusedFrame!==target?.frame){
-   const card=visible.find(item=>item.frame===focusedFrame)
-   if(card){
-     const previous=screenPhoto(card)
-     const near=Math.hypot(aim.x-previous.x,aim.y-previous.y)<previous.r*.58+margin+8
-     if(near && (!target || !photoAt(aim.x,aim.y)))target=previous
-   }
+// Keep the current photo on small excursions across a shared edge. Crossing
+// into the next photo's center still switches immediately, even in a dense grid.
+function pickNearby(margin){
+ const {x,y}=aim
+ const next=photoAt(x,y,margin)
+ if(!focusedFrame || next?.frame===focusedFrame)return next
+ const card=visible.find(item=>item.frame===focusedFrame)
+ if(!card)return next
+ const previous=screenPhoto(card)
+ const gap=cardGap(previous,x,y)
+ if(!next)return gap<=margin+10?previous:null
+ const distance=p=>Math.hypot(x-p.x,y-p.y)
+ if(distance(next)<next.r*.4)return next
+ const score=p=>cardGap(p,x,y)+distance(p)*.24
+ return score(previous)<=score(next)+Math.min(14,next.r*.22)?previous:next
+}
+function pointAtPhoto(pose,t,continuous){
+ // Filter small tremors more than a deliberate sweep. The screen-space snap
+ // is visual only, so it cannot feed back into the next hand sample.
+ const dt=t-aim.last
+ const gap=Math.hypot(pose.x-aim.x,pose.y-aim.y)
+ const margin=Math.max(30,Math.min(58,Math.min(w,h)*.092))
+ const tau=gap<margin*.6?205:gap<margin*1.5?90:32
+ const smooth=tip.hidden?1:1-Math.exp(-dt/tau)
+ aim.x+=(pose.x-aim.x)*smooth
+ aim.y+=(pose.y-aim.y)*smooth
+ const target=pickNearby(margin)
+ const switched=(target?.frame??null)!==focusedFrame
+ if(switched){
+   aim.since=t;aim.armed=false
+   restartDwell()
  }
- if(!target || target.frame!==focusedFrame){aim.since=t;aim.armed=false}
  focusedFrame=target?.frame??null
- aim.last=t
- aim.armed=!!target && (aim.armed || (handPose.spread>.56 && t-aim.since>=65))
- aim.closing=0
+ aim.last=t;aim.spread=pose.spread;aim.closing=0
+ aim.armed=!!target && (aim.armed || (pose.spread>.55 && t-aim.since>=65))
+ let x=aim.x,y=aim.y
+ if(target){
+   const pull=Math.min(.76,.28+cardGap(target,x,y)/margin*.53)
+   x+=(target.x-x)*pull;y+=(target.y-y)*pull
+ }
+ tip.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'
+ tip.hidden=false
  tip.classList.toggle('locked',aim.armed)
- feedback(aim.armed?'捏合取出照片':target?'稍停再捏合':'食指对准照片')
+ if(!target){
+   feedback(cardsSwitch.checked?'食指靠近照片':'照片已隐藏')
+   return
+ }
+ // Count only sampled time on a steady target. A missed camera frame,
+ // hand leaving the area, or a slow sweep across the card cannot finish it.
+ const delay=Number(dwell.value)
+ const still=Math.hypot(aim.x-aim.anchorX,aim.y-aim.anchorY)<=Math.max(21,margin*.66)
+ const inside=cardGap(target,pose.x,pose.y)<=margin+4
+ if(!delay || !pose.single || !still || !inside || dt>230)restartDwell()
+ else if(!switched && continuous){
+   aim.elapsed+=Math.min(dt,155)
+   if(aim.armed && aim.elapsed>=delay)return takePhoto(target,t)
+   tip.classList.toggle('counting',aim.armed)
+   ring.style.strokeDashoffset=String(100*(1-aim.elapsed/delay))
+ }
+ feedback(!aim.armed?'已选中照片':!pose.single?'只伸出食指':delay?'停留或捏合':'捏合取照')
 }
 
 // Track a short horizontal stroke rather than absolute hand position. The
@@ -112,13 +163,14 @@ function moveThroughAlbum(pose,t){
 // A pinch must start on a highlighted card. Lock the last target while the
 // index finger bends towards the thumb, even if its tip leaves that card.
 function applyHand(pose,t){
- if(t-lastSample>450){clearAim();held=0;pageMotion.samples.length=0}
+ if(t-lastSample>350){clearAim();held=0;pageMotion.samples.length=0}
+ const continuous=lastSample===aim.last
  lastSample=t
  const priorRotation=rotation
  rotation=0
  // A brief tracking dropout as the fingers meet should not lose the selected photo.
- if(!pose && !panel.open && !pointers.size && aim.armed && t-lastSeen<165){
-   aim.closing=0
+ if(!pose && !panel.open && !pointers.size && aim.armed && t-lastSeen<210){
+   aim.closing=0;held=0
    return
  }
  if(!pose || (panel.open && $('#viewer').hidden) || pointers.size){
@@ -145,6 +197,17 @@ function applyHand(pose,t){
    }
    return
  }
+ if(name==='Victory'){
+   if(!tip.hidden || focusedFrame)clearAim()
+   spin=0;stopUntil=t+850
+   // Wait out the two-finger phase when a palm opens or closes.
+   if(stable && t-poseSince>=220 && !issued){
+     issued=true
+     if(mode!=='heart')change('heart')
+   }
+   feedback(mode==='heart'?'已变成爱心':'比耶稍停')
+   return
+ }
  if(name==='Open_Palm' && blockPalm)return
  if(name==='Open_Palm' || name==='Closed_Fist'){
    // Ignore a transient classifier label during a pinch.
@@ -155,20 +218,24 @@ function applyHand(pose,t){
      if(name==='Open_Palm' && mode!=='scatter')change('scatter')
      if(name==='Closed_Fist' && mode!=='tree')change('tree')
    }
- }else if(aim.armed && spread<.50 && t-aim.last<550){
+ }else if(aim.armed && t-aim.last<600 && (spread<.5 || (spread<.68 && aim.spread-spread>.12))){
+   // The index tip starts travelling before the two fingertips touch.
+   // Freeze the highlighted photo as soon as their distance shrinks.
+   restartDwell()
    stopUntil=t+850
    const card=visible.find(item=>item.frame===focusedFrame)
    if(!card){clearAim();return}
    const target=screenPhoto(card)
    const drift=Math.hypot((pose.x-target.x)/w,(pose.y-target.y)/h)
-   if(drift>.29){clearAim();return}
+   if(drift>.34){clearAim();return}
+   feedback('捏合取照')
    if(spread<.34)aim.closing++
    else if(spread>.4)aim.closing=0
    if(aim.closing>=2)takePhoto(target,t)
    return
  }else if(pointing && spread>=.50){
-   stopUntil=t+850
-   pointAtPhoto(pose,t)
+   spin=0;stopUntil=t+850
+   pointAtPhoto(pose,t,continuous)
    return
  }else if(t-aim.last<310){
    return

@@ -175,15 +175,19 @@ function screenPhoto(p){
  const s=sceneScale()
  return {frame:p.frame,i:p.i,x:cx+s*p.x,y:cy+s*p.y,r:p.r*s,lean:p.lean}
 }
-// Test the rotated rectangle in CSS pixels. Topmost card wins on overlap.
+// Distance to the rotated card edge in CSS pixels, shared by touch and hand input.
+function cardGap(p,x,y){
+ const dx=x-p.x,dy=y-p.y
+ const u=abs(dx*cos(p.lean)+dy*sin(p.lean))-p.r*.52
+ const v=abs(dy*cos(p.lean)-dx*sin(p.lean))-p.r*.59
+ return Math.hypot(Math.max(u,0),Math.max(v,0))
+}
+// Topmost card wins on overlap.
 function photoAt(x,y,margin=0){
  let nearest=null,best=margin
  for(let i=visible.length-1;i>=0;i--){
-  const p=screenPhoto(visible[i]),dx=x-p.x,dy=y-p.y
-  const u=abs(dx*cos(p.lean)+dy*sin(p.lean))-p.r*.52
-  const v=abs(dy*cos(p.lean)-dx*sin(p.lean))-p.r*.59
-  if(u<=0 && v<=0)return p
-  const gap=Math.hypot(Math.max(u,0),Math.max(v,0))
+  const p=screenPhoto(visible[i]),gap=cardGap(p,x,y)
+  if(gap===0)return p
   if(gap<best){best=gap;nearest=p}
  }
  return nearest

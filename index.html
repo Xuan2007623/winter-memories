@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>冬日留影 · Merry Christmas</title>
 <link rel="preload" as="font" href="script.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="stylesheet" href="album.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🎄%3C/text%3E%3C/svg%3E">
 </head>
@@ -35,11 +35,13 @@
     <button id="settings" data-icon="settings"><span>装扮</span></button>
   </div>
   <div class="hint"><span data-icon="mouse" id="rotateHint">拖动旋转</span><b></b><span id="zoomHint">滚轮缩放</span><b></b><span id="sceneHint">轻点树顶星许愿</span></div>
-  <div class="hint" id="gestureHint"><span>食指瞄准</span><b></b><span>捏合取照</span><b></b><span>张掌放回</span></div>
+  <div class="hint" id="gestureHint"><span>比耶变爱心</span><b></b><span id="pickHint">停留或捏合取照</span><b></b><span>张掌放回</span></div>
 </footer>
 <div role="status" id="toast" hidden></div>
 <div id="camera" hidden><video muted playsinline autoplay></video><span id="handStatus">请举起一只手</span><button title="关闭手势" aria-label="关闭手势" data-icon="close"></button></div>
-<div id="fingertip" hidden aria-hidden="true"></div>
+<div id="fingertip" hidden aria-hidden="true">
+  <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle id="dwellRing" cx="20" cy="20" r="17" pathLength="100"/></svg>
+</div>
 <input type="file" id="photos" multiple accept="image/*" hidden>
 <dialog id="panel"><button class="close" aria-label="关闭" data-icon="close"></button>
 <section id="album" hidden></section>
@@ -90,6 +92,14 @@
 <div class="line"><label for="showCards">展示照片</label><input type="checkbox" id="showCards" checked></div>
 <div class="line"><label for="auto">自动旋转</label><input type="checkbox" id="auto"></div>
 <div class="line"><label for="snow">飘雪效果</label><input type="checkbox" id="snow" checked></div>
+<div class="line"><label for="dwell">食指停留取照</label>
+ <select id="dwell">
+  <option value="800">0.8 秒</option>
+  <option value="1200" selected>1.2 秒</option>
+  <option value="1800">1.8 秒</option>
+  <option value="0">仅用捏合</option>
+ </select>
+</div>
 <div class="line"><label for="speed">旋转速度</label><input type="range" min="1" max="10" id="speed" value="3"></div>
 <div class="actions"><button id="reset">重置视角</button><button id="restore">恢复示例照片</button></div>
 <button class="primary" id="done">完成</button>
@@ -101,8 +111,9 @@
 <p>轻点树顶星，点亮许愿烟花。打开「装扮」切换配色或隐藏照片，用右上角的信封制作贺卡。</p>
 <p>添加照片会替换示例，最多 32 张。打开右上角的相册管理照片。默认刷新后恢复示例。</p>
 <p>点击右上角音符，选择内置曲目或本地歌曲。关闭音乐面板后会继续播放，重新打开可暂停、切歌或调整音量。</p>
-<p>开启手势后，张掌散开、握拳聚合、左右移手旋转。摄像头画面只在本机处理。</p>
-<p><strong>手势取照</strong>　只伸出食指，用光点对准照片。金框亮起后，拇指和食指捏合一下，就能取出大图。伸出食指左右滑动翻页，张开手掌放回照片。</p>
+<p><strong>手势变换</strong>　开启「手势」，朝镜头伸出食指和中指比耶，稍停就会变成爱心。张掌散开，握拳聚合。收起食指，左右移手旋转。摄像头画面只在本机处理。</p>
+<p><strong>手势取照</strong>　只伸出食指，靠近照片就会亮起金框。保持不动，等金色圆环走完，或直接捏合拇指和食指取照。移开食指可取消。打开「装扮」可以调整停留时间或改为仅用捏合。</p>
+<p><strong>查看大图</strong>　食指左右滑动翻页，张开手掌放回照片。</p>
 <button class="primary" id="ok">知道了</button>
 </section>
 <section id="viewer" hidden><canvas id="pic"></canvas><div class="pages"><button id="prev" aria-label="上一张" data-icon="left"></button><span id="page"></span><button id="next" aria-label="下一张" data-icon="right"></button></div><div id="returnHint" data-icon="hand">张开手掌放回照片</div></section>
@@ -110,11 +121,11 @@
 <script src="three.js"></script>
 <script src="scene.js?v=4"></script>
 <script src="pine.js?v=4"></script>
-<script src="render.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="render.js?v=5"></script><script src="app.js?v=5"></script>
 <script src="album.js?v=4"></script>
 <script src="postcard.js?v=4"></script>
-<script src="gestures.js?v=4"></script>
-<script src="media.js?v=4"></script>
+<script src="gestures.js?v=5"></script>
+<script src="media.js?v=5"></script>
 <script src="music.js?v=3"></script></body></html>
 
 

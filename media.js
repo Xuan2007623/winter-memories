@@ -42,7 +42,7 @@ hand.onclick=async()=>{
   detector=model;camera.hidden=false;document.body.classList.add('tracking')
   hand.removeAttribute('aria-busy')
   hand.querySelector('span').textContent='手势'
-  tell('伸出食指对准照片，金框亮起后捏合取照')
+  tell(dwell.value==='0'?'比耶变爱心，食指选中后捏合取照':'比耶变爱心，食指停留或捏合取照')
   let lastCheck=-Infinity,lastVideoTime=-1,interval=66,failures=0,paused=false,stalled=false
   function track(t){
    if(ticket!==run)return

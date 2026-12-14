@@ -44,6 +44,7 @@ h2{font-family:STSong,SimSun,serif;letter-spacing:3px;margin:0 0 24px;color:var(
 .line,.actions{justify-content:space-between;margin:19px 0}
 input{accent-color:var(--gold);cursor:pointer}
 input[type=checkbox]{width:20px;height:20px}
+#dwell{min-width:118px;padding:7px 10px;color:var(--gold);background:#111f2d;border:1px solid var(--line);border-radius:12px;font:inherit;cursor:pointer}
 input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;font:inherit;background:#050e1e66;padding:12px;margin-top:10px;cursor:text;user-select:text}
 .actions button{font-size:14px;border:1px solid var(--line);height:40px;width:47%;border-radius:12px}
 .primary{border-radius:15px;padding:13px;width:100%;margin-top:20px}
@@ -64,6 +65,10 @@ body.tracking #pic{max-height:calc(88dvh - 110px)}
 #fingertip::after{content:"";position:absolute;inset:7px;border-radius:50%;background:white;box-shadow:0 0 4px #382307}
 #fingertip.locked{border:2px solid #ffdc75;background:#ffbd343d;box-shadow:0 0 0 1px #6e3d06a6,0 0 14px #ffb629}
 #fingertip.locked::after{inset:6px;background:#ffe69c}
+#fingertip svg{display:none;position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%) rotate(-90deg);stroke:#1b110bd9;stroke-width:4}
+#fingertip.counting svg{display:block}
+#dwellRing{stroke:#fff1a8;stroke-dasharray:100;stroke-dashoffset:100;stroke-width:3.25;transition:stroke-dashoffset 75ms linear}
+@media(prefers-reduced-motion:reduce){#fingertip,#dwellRing{transition:none}}
 #guide strong{color:var(--gold)}
 #music.playing{background:#ffda851f;border-color:#f9d186;box-shadow:0 0 14px #f8b23c40}
 dialog:has(#player:not([hidden])){width:416px;padding:24px;scrollbar-width:thin}
