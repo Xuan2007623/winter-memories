@@ -60,7 +60,7 @@ function examples(){
  arrange()
 }
 sheet.onload=()=>{if(!personal)examples()}
-sheet.src='winter.png'
+sheet.src='winter.jpg'
 $('#restore').onclick=()=>{examples();reset();panel.close();tell('已恢复冬日示例照片')}
 $('#add').onclick=()=>$('#photos').click()
 $('#photos').onchange=async e=>{
