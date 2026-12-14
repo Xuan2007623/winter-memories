@@ -1,5 +1,5 @@
 const layers=Array.from({length:92},()=>[]),xyz=new V(),matrix=new THREE.Matrix4()
-let last=0,clock=0
+let last=0,clock=0,focusedFrame=null
 function render(now){
  requestAnimationFrame(render)
  if(document.hidden)return
@@ -89,13 +89,24 @@ function render(now){
   c.globalAlpha=1
  }
 }
-function hit(x,y){
- for(let i=visible.length-1;i>=0;i--){
-  const p=visible[i],s=unit*zoom*(1-progress.z*(w<600?.09:.02)),dx=(x-cx)/s-p.x,dy=(y-cy)/s-p.y
-  if(abs(dx*cos(p.lean)+dy*sin(p.lean))<p.r*.52 && abs(dy*cos(p.lean)-dx*sin(p.lean))<p.r*.59)return p.i
- }
- return -1
+function screenPhoto(p){
+ const s=unit*zoom*(1-progress.z*(w<600?.09:.02))
+ return {frame:p.frame,i:p.i,x:cx+s*p.x,y:cy+s*p.y,r:p.r*s,lean:p.lean}
 }
+// Test the rotated rectangle in CSS pixels. Topmost card wins on overlap.
+function photoAt(x,y,margin=0){
+ let nearest=null,best=margin
+ for(let i=visible.length-1;i>=0;i--){
+  const p=screenPhoto(visible[i]),dx=x-p.x,dy=y-p.y
+  const u=abs(dx*cos(p.lean)+dy*sin(p.lean))-p.r*.52
+  const v=abs(dy*cos(p.lean)-dx*sin(p.lean))-p.r*.59
+  if(u<=0 && v<=0)return p
+  const gap=Math.hypot(Math.max(u,0),Math.max(v,0))
+  if(gap<best){best=gap;nearest=p}
+ }
+ return nearest
+}
+function hit(x,y){return photoAt(x,y)?.i??-1}
 function garland(c,a){
  c.save()
  c.globalAlpha=a*a

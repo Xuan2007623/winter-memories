@@ -54,6 +54,17 @@ dialog:has(#viewer:not([hidden])){width:max-content;padding:12px;background:#fff
 #camera{position:fixed;bottom:19%;right:2%;width:165px;overflow:hidden;border-radius:18px;text-align:center;padding:6px;font-size:13px}
 #camera button{width:28px;height:28px;right:8px;top:8px}
 video{width:100%;transform:scaleX(-1);border-radius:14px}
+#gestureHint,#returnHint,body.tracking .hint:not(#gestureHint){display:none}
+body.tracking #gestureHint{display:flex;color:var(--gold)}
+body.tracking #returnHint{display:flex;align-items:center;justify-content:center;gap:6px;color:#735122;font-size:14px;margin:8px 0 2px}
+#returnHint svg{width:17px;height:17px}
+body.tracking #pic{max-height:calc(88dvh - 110px)}
+#handStatus{display:block;margin:3px auto;color:var(--gold)}
+#fingertip{position:fixed;left:0;top:0;width:24px;height:24px;border:1.5px solid white;box-shadow:0 0 0 1px #361c07a6,0 0 12px #fff4ae;border-radius:50%;pointer-events:none;will-change:transform;transition:transform 85ms linear;z-index:3}
+#fingertip::after{content:"";position:absolute;inset:7px;border-radius:50%;background:white;box-shadow:0 0 4px #382307}
+#fingertip.locked{border:2px solid #ffdc75;background:#ffbd343d;box-shadow:0 0 0 1px #6e3d06a6,0 0 14px #ffb629}
+#fingertip.locked::after{inset:6px;background:#ffe69c}
+#guide strong{color:var(--gold)}
 @media(max-width:760px){
  header{inset:max(16px,env(safe-area-inset-top)) 16px auto}
  .brand{font-size:16px;gap:6px;letter-spacing:2px}.brand svg{width:29px;height:34px}
@@ -64,9 +75,12 @@ video{width:100%;transform:scaleX(-1);border-radius:14px}
  .dock button{flex:1;min-width:0;height:56px;flex-direction:column;gap:4px;font-size:13px;letter-spacing:0}
  #add{flex:1.45;padding:0 5px;margin:0 2px;border-radius:23px}
  .hint{font-size:12px;gap:11px;letter-spacing:1px}
- #camera{width:122px;font-size:11px}
+ #camera{width:106px;font-size:12px;bottom:auto;top:22%;border-radius:13px;padding:4px}
+ #camera video{max-height:64px;object-fit:cover;border-radius:10px}
 }
 @media(max-height:570px){
+ body.tracking #gestureHint{display:none}
+ #camera{width:116px;top:auto;bottom:17%;font-size:12px}
  main{top:2%}h1{font-size:9vh}main p,.hint{display:none}
  header{top:10px}.brand{font-size:14px}nav button{width:32px;height:32px}
  footer{bottom:5px;width:max-content}

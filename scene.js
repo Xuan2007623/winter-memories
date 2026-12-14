@@ -168,8 +168,15 @@ function star(c,x,y,r,now){
 }
 function card(c,p,x,y,r,time){
  const lean=p.lean+.033*sin(time+p.phase)
- visible.push({i:p.i,x,y,r,lean})
+ visible.push({frame:p,i:p.i,x,y,r,lean})
  c.save();c.translate(x,y);c.rotate(lean);c.scale(r,r)
+ if(p===focusedFrame){
+   c.shadowColor='#ffb42e';c.shadowBlur=18
+   c.strokeStyle='#ffdf72';c.lineWidth=.05
+   c.strokeRect(-.56,-.63,1.12,1.26)
+   c.strokeStyle='#fffcd5';c.lineWidth=.014
+   c.strokeRect(-.565,-.635,1.13,1.27)
+ }
  c.shadowColor='#000b';c.shadowBlur=9;c.shadowOffsetY=4
  c.fillStyle='#fff8e8';c.fillRect(-.5,-.57,1,1.14)
  c.shadowBlur=0;c.shadowOffsetY=0

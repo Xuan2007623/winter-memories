@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>冬日留影 · Merry Christmas</title>
 <link rel="preload" as="font" href="script.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🎄%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -28,9 +28,11 @@
     <button id="settings" data-icon="settings"><span>设置</span></button>
   </div>
   <div class="hint"><span data-icon="mouse" id="rotateHint">拖动旋转</span><b></b><span id="zoomHint">滚轮缩放</span><b></b><span>点击照片查看</span></div>
+  <div class="hint" id="gestureHint"><span>食指瞄准</span><b></b><span>捏合取照</span><b></b><span>张掌放回</span></div>
 </footer>
 <div role="status" id="toast" hidden></div>
-<div id="camera" hidden><video muted playsinline autoplay></video><span>握拳聚合 · 张手散开</span><button title="关闭手势" aria-label="关闭手势" data-icon="close"></button></div>
+<div id="camera" hidden><video muted playsinline autoplay></video><span id="handStatus">请举起一只手</span><button title="关闭手势" aria-label="关闭手势" data-icon="close"></button></div>
+<div id="fingertip" hidden aria-hidden="true"></div>
 <input type="file" id="photos" multiple accept="image/*" hidden>
 <dialog id="panel"><button class="close" aria-label="关闭" data-icon="close"></button>
 <section id="options" hidden>
@@ -48,14 +50,16 @@
 <p>拖动屏幕旋转圣诞树，用滚轮或双指缩放。点击照片看大图，左右滑动或按方向键翻页。</p>
 <p>选择「散开」让照片飘进星空，选择「爱心」变换形状。点击「聚合」回到圣诞树。</p>
 <p>添加照片会替换示例，之后可继续添加，最多 32 张。照片仅保留在本次页面中，刷新后恢复示例。</p>
-<p>开启手势后，张开手掌散开、握拳聚合、左右移手旋转。摄像头画面只在本机处理。</p>
+<p>开启手势后，张掌散开、握拳聚合、左右移手旋转。摄像头画面只在本机处理。</p>
+<p><strong>手势取照</strong>　只伸出食指，用光点对准照片。金框亮起后，拇指和食指捏合一下，就能取出大图。松开后可以继续看，张开手掌放回照片。</p>
 <button class="primary" id="ok">知道了</button>
 </section>
-<section id="viewer" hidden><canvas id="pic"></canvas><div class="pages"><button id="prev" aria-label="上一张" data-icon="left"></button><span id="page"></span><button id="next" aria-label="下一张" data-icon="right"></button></div></section>
+<section id="viewer" hidden><canvas id="pic"></canvas><div class="pages"><button id="prev" aria-label="上一张" data-icon="left"></button><span id="page"></span><button id="next" aria-label="下一张" data-icon="right"></button></div><div id="returnHint" data-icon="hand">张开手掌放回照片</div></section>
 </dialog>
 <script src="three.js"></script>
-<script src="scene.js"></script>
-<script src="render.js"></script><script src="app.js"></script>
-<script src="media.js"></script></body></html>
+<script src="scene.js?v=2"></script>
+<script src="render.js?v=2"></script><script src="app.js"></script>
+<script src="gestures.js?v=2"></script>
+<script src="media.js?v=2"></script></body></html>
 
 
